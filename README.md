@@ -45,6 +45,8 @@ python public/labs/mini_transformer.py --load cargo.weights.h5
 python public/labs/serve_transformer.py cargo.weights.h5
 ```
 
+Run `PYTHONPATH=public/labs python -m unittest discover -s tests` to check the inference server with a temporary loopback port. It accepts JSON prompts up to 2,048 bytes per request.
+
 ## Edit a lesson
 
 Lesson text and interactions live in [src/pages/](src/pages/). Shared UI is in [src/components/](src/components/), and the model calculations live in [src/math.ts](src/math.ts), [src/cargoTokens.ts](src/cargoTokens.ts), and [src/hatchNetwork.ts](src/hatchNetwork.ts). Edit these sources and let Vite refresh the browser. Python downloads live in [public/labs/](public/labs/). [AGENTS.md](AGENTS.md) records the art direction and links to the two reference panels.

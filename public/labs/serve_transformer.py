@@ -13,11 +13,15 @@ from mini_transformer import CONTEXT_LENGTH, Decoder, TOKEN_ID, encode, generate
 
 def handler_for(model):
     class Handler(BaseHTTPRequestHandler):
+        timeout = 10
+
         def write_json(self, status, data):
             body = json.dumps(data).encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             self.wfile.write(body)
 
@@ -25,12 +29,29 @@ def handler_for(model):
             if self.path != "/generate":
                 return self.write_json(404, {"error": "Use POST /generate."})
 
+            host = self.headers.get("Host")
+            port = self.server.server_port
+            if host not in {f"127.0.0.1:{port}", f"localhost:{port}"}:
+                return self.write_json(403, {"error": "Use the local server address."})
+            origin = self.headers.get("Origin")
+            site = self.headers.get("Sec-Fetch-Site")
+            if (origin is not None and origin != f"http://{host}") or site in {"cross-site", "same-site"}:
+                return self.write_json(403, {"error": "Use a same-origin request."})
+            if self.headers.get_content_type() != "application/json":
+                return self.write_json(415, {"error": "Use application/json."})
+            lengths = self.headers.get_all("Content-Length", [])
+            if "Transfer-Encoding" in self.headers or len(lengths) != 1 or not lengths[0].isdigit():
+                return self.write_json(400, {"error": "Send a single Content-Length."})
+
             try:
-                length = int(self.headers.get("Content-Length", "0"))
+                length = int(lengths[0])
                 if not 1 <= length <= 2048:
                     return self.write_json(400, {"error": "Send a JSON body of at most 2048 bytes."})
-                data = json.loads(self.rfile.read(length))
-            except (ValueError, UnicodeError):
+                body = self.rfile.read(length)
+                if len(body) != length:
+                    return self.write_json(400, {"error": "Incomplete JSON body."})
+                data = json.loads(body)
+            except (ValueError, RecursionError):
                 return self.write_json(400, {"error": "Expected a JSON object."})
 
             prompt = data.get("prompt") if isinstance(data, dict) else None

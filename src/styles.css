@@ -43,9 +43,9 @@ code, pre { font-family: var(--mono); }
 .topbar { min-height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .wordmark { display: inline-flex; align-items: center; gap: .48em; text-decoration: none; color: var(--ink); font: 800 1.7rem/1 var(--display); text-transform: uppercase; white-space: nowrap; }
 .mark { display: grid; place-items: center; width: 29px; height: 29px; color: var(--surface); background: var(--rust); border: 1px solid var(--ink); font: 1.05rem/1 system-ui, sans-serif; }
-nav { display: flex; gap: clamp(14px, 3vw, 38px); flex-wrap: wrap; }
-nav a { color: var(--ink); text-decoration: none; font-size: .9rem; font-weight: 700; }
-nav a:hover, nav a[aria-current="location"] { color: var(--rust-dark); text-decoration: underline; }
+:where(.site-header) nav { display: flex; gap: clamp(14px, 3vw, 38px); flex-wrap: wrap; }
+:where(.site-header) nav a { color: var(--ink); text-decoration: none; font-size: .9rem; font-weight: 700; }
+:where(.site-header) nav a:hover, :where(.site-header) nav a[aria-current="location"] { color: var(--rust-dark); text-decoration: underline; }
 
 .hero {
   display: grid;
@@ -184,8 +184,8 @@ pre { margin: 0; padding: 10px 12px; background: var(--teal-soft); border-inline
   .topbar { align-items: start; flex-direction: column; gap: 9px; padding-block: 8px 9px; }
   .wordmark { font-size: 1.43rem; }
   .mark { width: 24px; height: 24px; }
-  nav { width: 100%; justify-content: space-between; gap: 8px; }
-  nav a { font-size: .83rem; }
+  :where(.site-header) nav { width: 100%; justify-content: space-between; gap: 8px; }
+  :where(.site-header) nav a { font-size: .83rem; }
   .chapter-head { gap: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {

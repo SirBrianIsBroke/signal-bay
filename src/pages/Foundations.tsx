@@ -26,10 +26,12 @@ const sceneFromHash = () => {
 
 function readProgress(): { current: SceneId; solved: SceneId[] } {
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
+    const raw = localStorage.getItem(storageKey);
+    const saved: { current?: unknown; solved?: unknown } | null =
+      raw && raw.length <= 4096 ? JSON.parse(raw) : null;
     return {
       current: isScene(saved?.current) ? saved.current : 'task',
-      solved: Array.isArray(saved?.solved) ? saved.solved.filter(isScene) : [],
+      solved: Array.isArray(saved?.solved) ? [...new Set(saved.solved.filter(isScene))] : [],
     };
   } catch {
     return { current: 'task', solved: [] };
@@ -389,10 +391,10 @@ function Foundations() {
         </aside>
       </article>
 
-      <div className="scene-navigation" aria-label="Move between scenes">
+      <nav className="scene-navigation" aria-label="Move between scenes">
         <a className="button" id="prev-scene" href={previous ? "#" + previous : undefined} hidden={!previous} onClick={(event) => previous && navigate(event, previous)}>← Previous scene</a>
         <a className="button primary" id="next-scene" href={next ? "#" + next : undefined} hidden={!next} onClick={(event) => next && navigate(event, next)}>Next scene →</a>
-      </div>
+      </nav>
     </main>
   </>;
 }
